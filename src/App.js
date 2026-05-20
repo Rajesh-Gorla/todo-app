@@ -7,65 +7,54 @@ function App() {
   // STATE VARIABLES
   // =========================================
 
-  // Stores current input task
   const [task, setTask] = useState("");
-
-  // Stores all tasks
   const [tasks, setTasks] = useState([]);
-
-  // Used for editing existing task
   const [editId, setEditId] = useState(null);
-
-  // Used for filtering tasks
   const [filter, setFilter] = useState("all");
 
 
-  
   // =========================================
-// LOAD TASKS FROM LOCAL STORAGE
-// =========================================
+  // LOAD TASKS FROM LOCAL STORAGE
+  // =========================================
 
-useEffect(() => {
+  useEffect(() => {
 
-  const savedTasks = localStorage.getItem("tasks");
+    const savedTasks = localStorage.getItem("tasks");
 
-  // If tasks exist in browser storage
-  if (savedTasks) {
+    if (savedTasks !== null) {
+      setTasks(JSON.parse(savedTasks));
+    }
 
-    // Convert string back to array
-    setTasks(JSON.parse(savedTasks));
-  }
-
-}, []);
+  }, []);
 
 
-// =========================================
-// SAVE TASKS TO LOCAL STORAGE
-// =========================================
+  // =========================================
+  // SAVE TASKS TO LOCAL STORAGE
+  // =========================================
 
-useEffect(() => {
+  useEffect(() => {
 
-  // Convert tasks array into string
-  localStorage.setItem(
-    "tasks",
-    JSON.stringify(tasks)
-  );
+    localStorage.setItem(
+      "tasks",
+      JSON.stringify(tasks)
+    );
 
-}, [tasks]);
+  }, [tasks]);
 
 
-  
-  // ADD NEW TASK
+  // =========================================
+  // ADD / UPDATE TASK
   // =========================================
 
   const handleAddTask = () => {
 
     // Prevent empty task
     if (task.trim() === "") {
+      alert("Please enter a task!");
       return;
     }
 
-    // =====================================
+    
     // UPDATE EXISTING TASK
     // =====================================
 
@@ -82,9 +71,12 @@ useEffect(() => {
       // Clear edit mode
       setEditId(null);
 
+      // Success popup
+      alert("Task updated successfully!");
+
     } else {
 
-      // =====================================
+      
       // CREATE NEW TASK
       // =====================================
 
@@ -96,6 +88,9 @@ useEffect(() => {
 
       // Add task into array
       setTasks([...tasks, newTask]);
+
+      // Success popup
+      alert("Task added successfully!");
     }
 
     // Clear input field
@@ -109,10 +104,11 @@ useEffect(() => {
 
   const handleDelete = (id) => {
 
-    // Remove selected task
     const updatedTasks = tasks.filter((t) => t.id !== id);
 
     setTasks(updatedTasks);
+
+    alert("Task deleted successfully!");
   };
 
 
@@ -122,10 +118,8 @@ useEffect(() => {
 
   const handleEdit = (task) => {
 
-    // Put task text into input field
     setTask(task.text);
 
-    // Store task id for update
     setEditId(task.id);
   };
 
@@ -152,39 +146,32 @@ useEffect(() => {
 
   const filteredTasks = tasks.filter((t) => {
 
-    // Show completed tasks only
     if (filter === "completed") {
       return t.completed;
     }
 
-    // Show pending tasks only
     if (filter === "pending") {
       return !t.completed;
     }
 
-    // Show all tasks
     return true;
   });
 
 
   // =========================================
-  // USER INTERFACE (UI)
+  // USER INTERFACE
   // =========================================
 
   return (
 
     <div className="container">
 
-      {/* =====================================
-          APPLICATION TITLE
-      ===================================== */}
+      {/* TITLE */}
 
       <h1>Todo Application</h1>
 
 
-      {/* =====================================
-          INPUT SECTION
-      ===================================== */}
+      {/* INPUT SECTION */}
 
       <div className="input-section">
 
@@ -202,9 +189,7 @@ useEffect(() => {
       </div>
 
 
-      {/* =====================================
-          FILTER BUTTONS
-      ===================================== */}
+      {/* FILTER BUTTONS */}
 
       <div className="filter-section">
 
@@ -223,9 +208,7 @@ useEffect(() => {
       </div>
 
 
-      {/* =====================================
-          TASK LIST SECTION
-      ===================================== */}
+      {/* TASK LIST */}
 
       <ul className="task-list">
 
@@ -241,27 +224,17 @@ useEffect(() => {
             <span>{t.text}</span>
 
 
-            {/* =================================
-                ACTION BUTTONS
-            ================================= */}
+            {/* BUTTONS */}
 
             <div className="buttons">
-
-              {/* COMPLETE BUTTON */}
 
               <button onClick={() => handleComplete(t.id)}>
                 {t.completed ? "Undo" : "Complete"}
               </button>
 
-
-              {/* EDIT BUTTON */}
-
               <button onClick={() => handleEdit(t)}>
                 Edit
               </button>
-
-
-              {/* DELETE BUTTON */}
 
               <button onClick={() => handleDelete(t.id)}>
                 Delete
